@@ -1,0 +1,45 @@
+name: GCP Connection Check
+
+# Proves the GitHub <-> GCP link works using keyless Workload Identity Federation.
+# No service-account JSON keys are stored anywhere.
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # required for the OIDC token used by WIF
+
+jobs:
+  gcp-auth-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_EMAIL }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Verify identity & project
+        run: |
+          echo "Authenticated as:"
+          gcloud auth list --filter=status:ACTIVE --format="value(account)"
+          echo "Active project:"
+          gcloud config get-value project
+          gcloud projects describe "${{ vars.GCP_PROJECT_ID }}" --format="value(projectId,projectNumber)"
+
+      - name: BigQuery smoke test
+        run: |
+          bq query --use_legacy_sql=false --project_id="${{ vars.GCP_PROJECT_ID }}" \
+            'SELECT 1 AS connection_ok, CURRENT_TIMESTAMP() AS checked_at'

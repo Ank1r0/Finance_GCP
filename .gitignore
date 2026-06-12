@@ -1,0 +1,39 @@
+# ---- Secrets / credentials (NEVER commit) ----
+gha-creds-*.json
+*-key.json
+service-account*.json
+application_default_credentials.json
+.env
+*.key
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# ---- Data (kept out of git; pull locally) ----
+data/raw/
+data/staging/
+*.xlsx
+*.csv
+*.parquet
+
+# ---- dbt ----
+target/
+dbt_packages/
+logs/
+
+# ---- Terraform ----
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# ---- OS / editors ----
+.DS_Store
+.idea/
+.vscode/
